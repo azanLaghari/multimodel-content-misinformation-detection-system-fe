@@ -1,0 +1,39 @@
+<div class="chat-wrapper">
+
+  <div class="title">
+    Multimodel Content Misinformation Detection System
+  </div>
+
+  <form (ngSubmit)="submit()" class="chat-box">
+
+    <div class="input-box">
+
+      <!-- Upload Button -->
+      <label class="icon plus-icon">
+        +
+        <input
+          type="file"
+          hidden
+          accept="image/*"
+          (change)="onFileSelected($event)">
+      </label>
+
+      <!-- News Text -->
+      <textarea
+        name="newsText"
+        [(ngModel)]="validate.newsText"
+        placeholder="Type or paste news here...">
+      </textarea>
+
+    </div>
+
+    <!-- Submit Button -->
+    <button
+      type="submit"
+      class="send-btn">
+      Validate News
+    </button>
+
+  </form>
+
+</div>
