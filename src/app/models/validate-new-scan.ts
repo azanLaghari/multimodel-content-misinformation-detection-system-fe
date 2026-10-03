@@ -1,4 +1,4 @@
 export interface ValidateNewScan {
   newsText: string;
-  doc: File;
+    doc: File | null;
 }

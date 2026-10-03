@@ -1,39 +1,308 @@
-<div class="chat-wrapper">
+<div class="container">
 
   <div class="title">
-    Multimodel Content Misinformation Detection System
+    🧠 Multimodal Content Misinformation Detection System
+    <span class="subtitle">Supports Text, Images & Short Videos</span>
   </div>
 
-  <form (ngSubmit)="submit()" class="chat-box">
+  <div class="input-section">
 
-    <div class="input-box">
+    <form (ngSubmit)="submit()">
 
-      <!-- Upload Button -->
-      <label class="icon plus-icon">
-        +
-        <input
-          type="file"
-          hidden
-          accept="image/*"
-          (change)="onFileSelected($event)">
-      </label>
+      <!-- Text Input -->
+      <div class="form-group">
 
-      <!-- News Text -->
-      <textarea
-        name="newsText"
-        [(ngModel)]="validate.newsText"
-        placeholder="Type or paste news here...">
-      </textarea>
+        <label for="newsText">📝 Enter News Text</label>
+
+        <textarea
+          id="newsText"
+          name="newsText"
+          [(ngModel)]="validate.newsText"
+          placeholder="Type or paste news text here..."
+          rows="4"
+          class="form-control"
+        ></textarea>
+
+      </div>
+
+      <!-- File Upload -->
+      <div class="form-group">
+
+        <label>📎 Upload Image or Video</label>
+
+        <div class="file-upload-area">
+
+          <input
+            type="file"
+            id="fileInput"
+            class="file-input"
+            accept="image/*,video/*"
+            (change)="onFileSelected($event)"
+          />
+
+          <label
+            for="fileInput"
+            class="file-label"
+            [class.has-file]="validate.doc"
+          >
+
+            <span *ngIf="!validate.doc">
+              📁 Choose File (Image or Video)
+            </span>
+
+            <span *ngIf="validate.doc">
+
+              <span class="file-icon">
+                {{ fileType.startsWith('image/') ? '🖼️' : '🎥' }}
+              </span>
+
+              {{ validate.doc.name }}
+
+            </span>
+
+          </label>
+
+        </div>
+
+      </div>
+
+      <!-- Preview -->
+      <div class="preview-section" *ngIf="previewUrl">
+
+        <h4>📸 Preview</h4>
+
+        <img
+          *ngIf="fileType.startsWith('image/')"
+          [src]="previewUrl"
+          class="preview-image"
+        />
+
+        <video
+          *ngIf="fileType.startsWith('video/')"
+          [src]="previewUrl"
+          controls
+          class="preview-video"
+        ></video>
+
+      </div>
+
+      <!-- Buttons -->
+      <div class="button-group">
+
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="isLoading || (!validate.newsText && !validate.doc)"
+        >
+
+          <span *ngIf="isLoading">
+            ⏳ Analyzing...
+          </span>
+
+          <span *ngIf="!isLoading">
+            🔍 Analyze
+          </span>
+
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          *ngIf="result || validate.newsText || validate.doc"
+          (click)="clearAll()"
+        >
+          🗑️ Clear All
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+
+  <!-- Loading Spinner -->
+  <div class="loading-spinner" *ngIf="isLoading">
+
+    <div class="spinner"></div>
+
+    <p>
+
+      🔍 Analyzing
+
+      <span *ngIf="validate.newsText">
+        text
+      </span>
+
+      <span *ngIf="validate.newsText && validate.doc">
+        &amp;
+      </span>
+
+      <span
+        *ngIf="validate.doc && fileType.startsWith('image/')"
+      >
+        image
+      </span>
+
+      <span
+        *ngIf="validate.doc && fileType.startsWith('video/')"
+      >
+        video
+      </span>
+
+      ...
+
+    </p>
+
+  </div>
+
+
+  <!-- Error Message -->
+  <div class="error-message" *ngIf="errorMessage">
+
+    ⚠️ {{ errorMessage }}
+
+  </div>
+
+
+  <!-- Results Section -->
+  <div *ngIf="result" class="results-section">
+
+    <h2>📊 Analysis Result</h2>
+
+
+    <!-- Input Type -->
+    <div class="result-item">
+
+      <strong>Input Type:</strong>
+
+      <span class="badge">
+        {{ result.inputType }}
+      </span>
 
     </div>
 
-    <!-- Submit Button -->
-    <button
-      type="submit"
-      class="send-btn">
-      Validate News
-    </button>
 
-  </form>
+    <!-- Claims -->
+    <div
+      *ngFor="let claim of result.claims; let i = index"
+      class="claim-item"
+    >
+
+      <!-- Claim Number -->
+      <h4>
+        📌 Claim #{{ i + 1 }}
+      </h4>
+
+
+      <!-- Claim Text -->
+      <div class="result-item">
+
+        <strong>Claim:</strong>
+
+        <p class="claim-text">
+          {{ claim.claim }}
+        </p>
+
+      </div>
+
+
+      <!-- Verdict -->
+      <div class="result-item">
+
+        <strong>Verdict:</strong>
+
+        <span
+          class="verdict"
+          [ngClass]="{
+            'real': claim.verdict === 'REAL',
+            'fake': claim.verdict === 'FAKE',
+            'unverified': claim.verdict === 'UNVERIFIED'
+          }"
+        >
+          {{ claim.verdict }}
+        </span>
+
+      </div>
+
+
+      <!-- Confidence -->
+      <div class="result-item">
+
+        <strong>Confidence:</strong>
+
+        <span class="confidence">
+          {{ (claim.confidence * 100).toFixed(1) }}%
+        </span>
+
+        <div class="confidence-bar">
+
+          <div
+            class="confidence-fill"
+            [style.width.%]="claim.confidence * 100"
+            [ngClass]="{
+              'high': claim.confidence >= 0.7,
+              'medium': claim.confidence >= 0.4 && claim.confidence < 0.7,
+              'low': claim.confidence < 0.4
+            }"
+          ></div>
+
+        </div>
+
+      </div>
+
+
+      <!-- Evidence Exists -->
+      <div
+        *ngIf="claim.evidence && claim.evidence.length > 0"
+        class="evidence-section"
+      >
+
+        <strong>📚 Evidence:</strong>
+
+        <ul>
+
+          <li *ngFor="let evidence of claim.evidence">
+
+            <!-- Evidence Text -->
+            <p *ngIf="evidence.text">
+              {{ evidence.text }}
+            </p>
+
+            <!-- Evidence Source -->
+            <small *ngIf="evidence.source">
+              Source: {{ evidence.source }}
+            </small>
+
+            <!-- Evidence URL -->
+            <a
+              *ngIf="evidence.url"
+              [href]="evidence.url"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              🔗 View Source
+            </a>
+
+          </li>
+
+        </ul>
+
+      </div>
+
+
+      <!-- No Evidence -->
+      <div
+        *ngIf="!claim.evidence || claim.evidence.length === 0"
+        class="no-evidence"
+      >
+
+        📭 No evidence found.
+
+      </div>
+
+    </div>
+
+  </div>
 
 </div>

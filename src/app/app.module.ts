@@ -8,9 +8,10 @@ import { AppComponent } from './app.component';
 import { HomeComponent } from './home/home.component';
 import { ValidateNewScanComponent } from './validate-new-scan/validate-new-scan.component';
 
+
 @NgModule({
   declarations: [AppComponent, HomeComponent, ValidateNewScanComponent],
-  imports: [BrowserModule, AppRoutingModule, FormsModule,HttpClientModule],
+  imports: [BrowserModule, AppRoutingModule, FormsModule, HttpClientModule],
   providers: [provideBrowserGlobalErrorListeners()],
   bootstrap: [AppComponent],
 })
